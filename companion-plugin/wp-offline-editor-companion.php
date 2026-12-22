@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Presspad Companion
  * Description: Exposes ACF field groups, fields, and values via REST API for Presspad, including code-registered field groups that ACF's own REST integration withholds.
- * Version: 1.2.0
+ * Version: 1.5.6
  * Author: Nic Chambers-Parkes
  * Author URI: https://www.nicparkes.com
  * License: GPL-2.0-only
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPOE_VERSION', '1.2.0' );
+define( 'WPOE_VERSION', '1.5.6' );
 
 require_once plugin_dir_path( __FILE__ ) . 'plugin-update-checker/plugin-update-checker.php';
 $wpoeUpdateChecker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
@@ -23,6 +23,38 @@ $wpoeUpdateChecker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateC
 	'wp-offline-editor-companion'
 );
 $wpoeUpdateChecker->getVcsApi()->enableReleaseAssets( '/wp-offline-editor-companion\.zip/' );
+
+/**
+ * Offer an update only when the plugin itself has changed.
+ *
+ * Every app release carries this plugin's ZIP, and the update checker takes the
+ * available version from the release tag — so each app-only release looked like
+ * a plugin update. Read the version from the plugin source at that tag instead.
+ *
+ * Returning null means "nothing to offer". That is the answer whenever the
+ * version can't be confirmed, and whenever the download isn't our release ZIP:
+ * the checker's fallback is an archive of the whole repository, which is not an
+ * installable plugin.
+ */
+$wpoeUpdateChecker->addFilter( 'request_info_result', function ( $info ) use ( $wpoeUpdateChecker ) {
+	if (
+		empty( $info->download_url )
+		|| ! preg_match( '#/releases/download/([^/]+)/wp-offline-editor-companion\.zip$#', $info->download_url, $release )
+	) {
+		return null;
+	}
+
+	$source = $wpoeUpdateChecker->getVcsApi()->getRemoteFile(
+		'companion-plugin/wp-offline-editor-companion.php',
+		rawurldecode( $release[1] )
+	);
+	if ( empty( $source ) || ! preg_match( '/^ \* Version: (\d+\.\d+\.\d+)\s*$/m', $source, $header ) ) {
+		return null;
+	}
+
+	$info->version = $header[1];
+	return $info;
+} );
 
 /**
  * REST controller for scratchpads: every read requires edit_posts.

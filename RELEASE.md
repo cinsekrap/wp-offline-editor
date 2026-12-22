@@ -25,13 +25,22 @@ created with the workflow token deliberately don't trigger other workflows —
 That committed value is what triggers the tag. `release.yml` also sets it from the
 tag at build time, so the two can't drift.
 
-The companion plugin version is **not** edited by hand. `release.yml` stamps both
-the plugin header `Version:` and the `WPOE_VERSION` constant from the tag while
-building, leaving the plugin source in git untouched by app-only releases. This
-matters: the plugin's update checker derives the available version from the release
-tag, so a shipped header that doesn't match the tag makes WordPress offer an update
-that can never complete. Only bump the plugin version in git when you're changing
-the plugin itself.
+### The companion plugin has its own version
+
+App-only releases don't touch it. When you change anything in `companion-plugin/`,
+bump both the `Version:` header and `WPOE_VERSION` in
+`wp-offline-editor-companion.php`. CI fails if the plugin changed since the last
+release and the version didn't rise, because sites would never be offered the change.
+
+- **Sites** read the version from the plugin source at the latest release's tag, and
+  are offered an update only when it is higher than theirs. Every release must still
+  attach `wp-offline-editor-companion.zip`: it's what they download, and plugins
+  older than 1.5.6 treat every release as an update and fall back to a ZIP of the
+  whole repository if it's missing.
+- **The app** warns only when a site's plugin is older than `MIN_PLUGIN_VERSION` in
+  `src/shared/version-utils.ts`. Raise that only when the app needs something a newer
+  plugin added.
+- Mention a plugin update in the release notes whenever there is one.
 
 ## 2. Write the release notes
 

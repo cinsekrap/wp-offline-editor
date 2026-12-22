@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -15,7 +15,7 @@ import { Checkbox } from '@renderer/components/ui/checkbox'
 import { Badge } from '@renderer/components/ui/badge'
 import { AlertTriangle, CheckCircle, Download, Loader2, XCircle } from 'lucide-react'
 import type { SiteInput, WpConnectionResult } from '@shared/types'
-import { isPluginVersionMismatch, pluginMismatchMessage } from '@shared/version-utils'
+import { isPluginOutdated, pluginOutdatedMessage } from '@shared/version-utils'
 import { ipcErrorMessage } from '@renderer/lib/utils'
 
 interface AddSiteDialogProps {
@@ -51,18 +51,13 @@ export function AddSiteDialog({
   const [testing, setTesting] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [appVersion, setAppVersion] = useState('')
 
-  useEffect(() => {
-    if (open) window.electronAPI.getVersion().then(setAppVersion)
-  }, [open])
-
-  const pluginMismatch = !!(
+  const outdatedPlugin =
     testResult?.wpoePluginActive &&
     testResult.wpoePluginVersion &&
-    appVersion &&
-    isPluginVersionMismatch(testResult.wpoePluginVersion, appVersion)
-  )
+    isPluginOutdated(testResult.wpoePluginVersion)
+      ? testResult.wpoePluginVersion
+      : null
 
   function reset(): void {
     setStep('credentials')
@@ -268,12 +263,12 @@ export function AddSiteDialog({
               </div>
             )}
 
-            {pluginMismatch && (
+            {outdatedPlugin && (
               <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning-soft p-3.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <div className="min-w-0 flex-1 space-y-1 text-xs text-foreground/75">
-                  <p className="text-sm font-medium text-foreground">Companion plugin version mismatch</p>
-                  <p>{pluginMismatchMessage(appVersion)}</p>
+                  <p className="text-sm font-medium text-foreground">Companion plugin needs updating</p>
+                  <p>{pluginOutdatedMessage(outdatedPlugin)}</p>
                   <p>
                     Replace the existing plugin ZIP via WP Admin &rarr; Plugins &rarr; Add New &rarr;
                     Upload Plugin, then re-test the connection.

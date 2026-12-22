@@ -110,7 +110,7 @@ export function useSyncStatus({
 
       if (result.pluginVersionWarning) {
         toast({
-          title: 'Plugin update available',
+          title: 'Companion plugin needs updating',
           description: result.pluginVersionWarning,
           variant: 'warning'
         })

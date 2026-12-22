@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # check-plugin-version compares against the last release tag
 
       - uses: pnpm/action-setup@v5
 
@@ -33,3 +35,9 @@ jobs:
 
       - name: Run tests
         run: pnpm test:ci
+
+      - name: Companion plugin version was bumped if the plugin changed
+        run: node scripts/check-plugin-version.mjs
+
+      - name: Companion plugin update check
+        run: php test/plugin/update-check.php

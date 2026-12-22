@@ -30,7 +30,7 @@ An offline editor for WordPress: a macOS desktop app for writing and managing Wo
 
 The companion plugin (`Presspad Companion`) is bundled with each release. Download `wp-offline-editor-companion.zip` from the [latest release](https://github.com/cinsekrap/wp-offline-editor/releases/latest) and install it on your WordPress site. It provides ACF field group endpoints, scratchpad sync, and version checking.
 
-The plugin auto-updates from GitHub releases.
+WordPress offers an update when a new release changes the plugin. Most app releases don't.
 
 ### Connect a site
 

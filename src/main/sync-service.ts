@@ -10,7 +10,7 @@ import { indexPost } from './search-service'
 import { getMediaForPost, uploadMediaToWp, deleteMedia } from './media-service'
 import { pushPost, deleteRemotePost, fetchSinglePost, fetchUserNames, fetchSiteIcon, fetchScratchpads, fetchSingleScratchpad, pushScratchpad as pushScratchpadToWp, updatePostScratchpadMeta, deleteRemoteScratchpad, fetchRemoteScratchpadExistence, fetchRemotePostMeta, fetchPluginVersion, createTerm } from './wp-client'
 import { getPendingTermsForSite } from './taxonomy-service'
-import { isPluginVersionMismatch, pluginMismatchMessage } from '@shared/version-utils'
+import { isPluginOutdated, pluginOutdatedMessage } from '@shared/version-utils'
 import { decodeHtmlEntities, wpContentToHtml } from './html-utils'
 import { sanitizeHtml } from './sanitize'
 import { acfToJson, normalizeAcf, resolvePulledAcf } from './acf-utils'
@@ -875,8 +875,8 @@ async function doSyncSite(siteId: string, options?: { force?: boolean }): Promis
   if (site && pw) {
     try {
       const pluginVersion = await fetchPluginVersion(site.url, site.username, pw)
-      if (pluginVersion && isPluginVersionMismatch(pluginVersion, app.getVersion())) {
-        pluginVersionWarning = pluginMismatchMessage(app.getVersion())
+      if (pluginVersion && isPluginOutdated(pluginVersion)) {
+        pluginVersionWarning = pluginOutdatedMessage(pluginVersion)
       }
     } catch {
       // Non-critical
